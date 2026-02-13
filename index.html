@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Стартовый экран выбора роли -->
+    <div id="roleSelection" class="screen">
+        <div class="role-container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <h1>Restaurant System</h1>
+            </div>
+            <div class="role-cards">
+                <div class="role-card" onclick="selectRole('admin')">
+                    <div class="role-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h2>Администратор</h2>
+                    <p>Полный доступ к системе</p>
+                    <button class="role-btn">Войти</button>
+                </div>
+                <div class="role-card" onclick="selectRole('waiter')">
+                    <div class="role-icon">
+                        <i class="fas fa-concierge-bell"></i>
+                    </div>
+                    <h2>Официант</h2>
+                    <p>Приём заказов и работа со столами</p>
+                    <button class="role-btn">Войти</button>
+                </div>
+                <div class="role-card" onclick="selectRole('hostess')">
+                    <div class="role-icon">
+                        <i class="fas fa-door-open"></i>
+                    </div>
+                    <h2>Хостес</h2>
+                    <p>Управление бронированиями и столами</p>
+                    <button class="role-btn">Войти</button>
+                </div>
+                <div class="role-card" onclick="selectRole('kitchen')">
+                    <div class="role-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h2>Кухня</h2>
+                    <p>Приготовление блюд и управление заказами</p>
+                    <button class="role-btn">Войти</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель администратора -->
+    <div id="adminPanel" class="screen hidden">
+        <div class="admin-layout">
+            <!-- Верхняя панель -->
+            <header class="top-bar">
+                <div class="logo-section">
+                    <i class="fas fa-utensils"></i>
+                    <span class="restaurant-name">Ресторан "Премиум"</span>
+                </div>
+                <div class="user-section">
+                    <button class="refresh-btn" onclick="refreshCurrentPage()" title="Обновить текущую страницу">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="report-btn" onclick="showReportModal()" title="Отчеты">
+                        <i class="fas fa-chart-line"></i>
+                    </button>
+                    <span class="user-name">Администратор</span>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <!-- Левая панель -->
+                <nav class="sidebar">
+                    <div class="nav-item active" onclick="showAdminSection('overview')">
+                        <i class="fas fa-th-large"></i>
+                        <span>Обзор</span>
+                    </div>
+                    <div class="nav-item" onclick="showAdminSection('tables')">
+                        <i class="fas fa-table"></i>
+                        <span>Столы</span>
+                    </div>
+                    <div class="nav-item" onclick="showAdminSection('bookings')">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Бронирования</span>
+                    </div>
+                    <div class="nav-item" onclick="showAdminSection('staff')">
+                        <i class="fas fa-users"></i>
+                        <span>Сотрудники</span>
+                    </div>
+                    <div class="nav-item" onclick="showAdminSection('settings')">
+                        <i class="fas fa-cog"></i>
+                        <span>Настройки</span>
+                    </div>
+                </nav>
+
+                <!-- Основной контент -->
+                <main class="main-content">
+                    <!-- Обзор -->
+                    <div id="adminOverview" class="admin-section">
+                        <h1>Обзор</h1>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon free">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>Свободно</h3>
+                                    <span class="stat-number">8</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon reserved">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>Забронировано</h3>
+                                    <span class="stat-number">2</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon occupied">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>Занято</h3>
+                                    <span class="stat-number">2</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon total">
+                                    <i class="fas fa-th"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>Всего столов</h3>
+                                    <span class="stat-number">20</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tables-grid">
+                            <h2>Статус столов</h2>
+                            <div class="tables-container" id="adminTablesGrid">
+                                <!-- Столы будут добавлены через JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div class="activity-log">
+                            <h2>Журнал активности столов</h2>
+                            <div class="log-container" id="activityLog">
+                                <!-- Записи журнала будут добавлены через JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Столы -->
+                    <div id="adminTables" class="admin-section hidden">
+                        <div class="section-header">
+                            <h1>Управление столами</h1>
+                            <button class="btn-primary" onclick="showAddTableModal()">
+                                <i class="fas fa-plus"></i> Добавить стол
+                            </button>
+                        </div>
+                        <div class="tables-management" id="tablesManagement">
+                            <!-- Таблица управления столами -->
+                        </div>
+                    </div>
+
+                    <!-- Бронирования -->
+                    <div id="adminBookings" class="admin-section hidden">
+                        <div class="section-header">
+                            <h1>Бронирования</h1>
+                            <button class="btn-primary" onclick="showAddBookingModal()">
+                                <i class="fas fa-plus"></i> Добавить бронь
+                            </button>
+                        </div>
+                        <div class="bookings-table" id="bookingsTable">
+                            <!-- Таблица бронирований -->
+                        </div>
+                    </div>
+
+                    <!-- Сотрудники -->
+                    <div id="adminStaff" class="admin-section hidden">
+                        <div class="section-header">
+                            <h1>Сотрудники</h1>
+                            <button class="btn-primary" onclick="showAddStaffModal()">
+                                <i class="fas fa-plus"></i> Добавить сотрудника
+                            </button>
+                        </div>
+                        <div class="staff-table" id="staffTable">
+                            <!-- Таблица сотрудников -->
+                        </div>
+                    </div>
+
+                    <!-- Настройки -->
+                    <div id="adminSettings" class="admin-section hidden">
+                        <h1>Настройки</h1>
+                        <div class="settings-form">
+                            <div class="form-group">
+                                <label>Название ресторана</label>
+                                <input type="text" value="Ресторан 'Премиум'">
+                            </div>
+                            <div class="form-group">
+                                <label>Рабочие часы</label>
+                                <input type="text" value="10:00 - 23:00">
+                            </div>
+                            <div class="form-group">
+                                <label>Телефон</label>
+                                <input type="text" value="+7 (999) 123-45-67">
+                            </div>
+                            <button class="btn-primary">Сохранить настройки</button>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель хостес -->
+    <div id="hostessPanel" class="screen hidden">
+        <div class="hostess-layout">
+            <header class="top-bar">
+                <div class="logo-section">
+                    <i class="fas fa-utensils"></i>
+                    <span class="restaurant-name">Ресторан "Премиум"</span>
+                </div>
+                <div class="user-section">
+                    <button class="refresh-btn" onclick="refreshCurrentPage()" title="Обновить текущую страницу">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <span class="user-name">Хостес</span>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="hostess-content">
+                <!-- Вкладки -->
+                <div class="tabs">
+                    <div class="tab active" onclick="showHostessTab('tables')">Столы</div>
+                    <div class="tab" onclick="showHostessTab('bookings')">Бронирования</div>
+                    <div class="tab" onclick="showHostessTab('overview')">Обзор</div>
+                </div>
+
+                <!-- Контент вкладок -->
+                <div class="tab-content">
+                    <!-- Вкладка Столы -->
+                    <div id="hostessTables" class="hostess-section">
+                        <div class="tables-grid">
+                            <h2>Столы ресторана</h2>
+                            <div class="tables-container" id="hostessTablesGrid">
+                                <!-- Столы будут добавлены через JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Вкладка Бронирования -->
+                    <div id="hostessBookings" class="hostess-section hidden">
+                        <div class="section-header">
+                            <h2>Бронирования</h2>
+                            <button class="btn-primary" onclick="showAddBookingModal()">
+                                <i class="fas fa-plus"></i> Добавить бронь
+                            </button>
+                        </div>
+                        <div class="bookings-table" id="hostessBookingsTable">
+                            <!-- Таблица бронирований -->
+                        </div>
+                    </div>
+
+                    <!-- Вкладка Обзор -->
+                    <div id="hostessOverview" class="hostess-section hidden">
+                        <h2>Статистика бронирований</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-calendar-day"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>Сегодня</h3>
+                                    <span class="stat-number">5</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-calendar-week"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>За неделю</h3>
+                                    <span class="stat-number">28</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>За месяц</h3>
+                                    <span class="stat-number">115</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель официанта -->
+    <div id="waiterPanel" class="screen hidden">
+        <div class="waiter-layout">
+            <header class="top-bar">
+                <div class="logo-section">
+                    <i class="fas fa-utensils"></i>
+                    <span class="restaurant-name">Ресторан "Премиум"</span>
+                </div>
+                <div class="user-section">
+                    <button class="refresh-btn" onclick="refreshCurrentPage()" title="Обновить текущую страницу">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <span class="user-name">Официант</span>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="waiter-content">
+                <!-- Выбор стола -->
+                <div id="tableSelection" class="waiter-section">
+                    <h2>Выберите стол для обслуживания</h2>
+                    <div class="tables-grid">
+                        <div class="tables-container" id="waiterTablesGrid">
+                            <!-- Столы будут добавлены через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Выбор количества гостей -->
+                <div id="guestsSelection" class="waiter-section hidden">
+                    <div class="back-section">
+                        <button class="back-btn" onclick="backToTableSelection()">
+                            <i class="fas fa-arrow-left"></i> К выбору стола
+                        </button>
+                    </div>
+                    <h2>Выберите количество гостей</h2>
+                    <div class="guests-options">
+                        <button class="guest-btn" onclick="selectGuests(1)">1 гость</button>
+                        <button class="guest-btn" onclick="selectGuests(2)">2 гостя</button>
+                        <button class="guest-btn" onclick="selectGuests(3)">3 гостя</button>
+                        <button class="guest-btn" onclick="selectGuests(4)">4 гостя</button>
+                        <button class="guest-btn" onclick="selectGuests(5)">5 гостей</button>
+                        <button class="guest-btn" onclick="selectGuests(6)">6 гостей</button>
+                    </div>
+                </div>
+
+                <!-- Заказ -->
+                <div id="orderSection" class="waiter-section hidden">
+                    <div class="back-section">
+                        <button class="back-btn" onclick="backToGuestsSelection()">
+                            <i class="fas fa-arrow-left"></i> К выбору гостей
+                        </button>
+                    </div>
+                    <div class="order-header">
+                        <h2>Стол <span id="currentTableNumber">1</span> - <span id="currentGuestsCount">1</span> гостей</h2>
+                    </div>
+
+                    <!-- Вкладки гостей -->
+                    <div id="guestTabs" class="guest-tabs">
+                        <!-- Вкладки будут добавлены через JavaScript -->
+                    </div>
+
+                    <!-- Контент заказа -->
+                    <div class="order-content">
+                        <div class="order-left">
+                            <div class="search-section">
+                                <input type="text" id="menuSearch" placeholder="Поиск блюда..." onkeyup="searchMenu()">
+                            </div>
+                            <div class="menu-categories">
+                                <div class="category active" onclick="filterMenu('all')">Все</div>
+                                <div class="category" onclick="filterMenu('salads')">Салаты</div>
+                                <div class="category" onclick="filterMenu('soups')">Супы</div>
+                                <div class="category" onclick="filterMenu('hot')">Горячие</div>
+                                <div class="category" onclick="filterMenu('drinks')">Напитки</div>
+                            </div>
+                            <div class="menu-items" id="menuItems">
+                                <!-- Меню будет добавлено через JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="order-right">
+                            <div class="current-order">
+                                <h3>Заказ гостя <span id="currentGuestNumber">1</span></h3>
+                                <div class="order-items" id="currentOrderItems">
+                                    <!-- Текущие заказы -->
+                                </div>
+                                <div class="order-summary">
+                                    <div class="subtotal">
+                                        <span>Промежуточный итог:</span>
+                                        <span id="subtotal">0 ₽</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="all-orders-summary">
+                                <h3>Общая сумма</h3>
+                                <div class="total-amount">
+                                    <span id="totalAmount">0 ₽</span>
+                                </div>
+                                <div class="payment-options">
+                                    <button class="payment-btn active" onclick="selectPaymentType('single')">
+                                        <i class="fas fa-receipt"></i>
+                                        Общий счет
+                                    </button>
+                                    <button class="payment-btn" onclick="selectPaymentType('split')">
+                                        <i class="fas fa-users"></i>
+                                        Раздельные счета
+                                    </button>
+                                    <button class="payment-btn" onclick="selectPaymentType('half')">
+                                        <i class="fas fa-divide"></i>
+                                        50/50
+                                    </button>
+                                </div>
+                                <button class="btn-primary btn-large" onclick="submitOrder()">
+                                    <i class="fas fa-check"></i> Оформить заказ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальные окна -->
+    <div id="modalOverlay" class="modal-overlay hidden" onclick="closeModal()"></div>
+    
+    <!-- Модальное окно добавления стола -->
+    <div id="addTableModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить стол</h3>
+                <button class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Номер стола</label>
+                    <input type="number" id="tableNumber" min="1" max="99">
+                </div>
+                <div class="form-group">
+                    <label>Вместимость</label>
+                    <input type="number" id="tableCapacity" min="1" max="12">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+                <button class="btn-primary" onclick="addTable()">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования стола -->
+    <div id="editTableModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Изменить стол</h3>
+                <button class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editTableId">
+                <div class="form-group">
+                    <label>Номер стола</label>
+                    <input type="number" id="editTableNumber" min="1" max="99">
+                </div>
+                <div class="form-group">
+                    <label>Вместимость</label>
+                    <input type="number" id="editTableCapacity" min="1" max="12">
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="editTableStatus">
+                        <option value="free">Свободен</option>
+                        <option value="occupied">Занят</option>
+                        <option value="reserved">Забронирован</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+                <button class="btn-primary" onclick="updateTable()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления брони -->
+    <div id="addBookingModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить бронь</h3>
+                <button class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Имя клиента</label>
+                    <input type="text" id="customerName">
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" id="customerPhone">
+                </div>
+                <div class="form-group">
+                    <label>Стол</label>
+                    <select id="bookingTable">
+                        <!-- Опции будут добавлены через JavaScript -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Количество гостей</label>
+                    <input type="number" id="bookingGuests" min="1" max="12">
+                </div>
+                <div class="form-group">
+                    <label>Время</label>
+                    <input type="datetime-local" id="bookingTime">
+                </div>
+                <div class="form-group">
+                    <label>Длительность (минуты)</label>
+                    <input type="number" id="bookingDuration" min="30" max="240" value="120">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+                <button class="btn-primary" onclick="addBooking()">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования брони -->
+    <div id="editBookingModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Изменить бронь</h3>
+                <button class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editBookingId">
+                <div class="form-group">
+                    <label>Имя клиента</label>
+                    <input type="text" id="editCustomerName">
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" id="editCustomerPhone">
+                </div>
+                <div class="form-group">
+                    <label>Стол</label>
+                    <select id="editBookingTable">
+                        <!-- Опции будут добавлены через JavaScript -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Количество гостей</label>
+                    <input type="number" id="editBookingGuests" min="1" max="12">
+                </div>
+                <div class="form-group">
+                    <label>Время</label>
+                    <input type="datetime-local" id="editBookingTime">
+                </div>
+                <div class="form-group">
+                    <label>Длительность (минуты)</label>
+                    <input type="number" id="editBookingDuration" min="30" max="240">
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="editBookingStatus">
+                        <option value="pending">Ожидает</option>
+                        <option value="confirmed">Подтверждена</option>
+                        <option value="cancelled">Отменена</option>
+                        <option value="completed">Завершена</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+                <button class="btn-primary" onclick="updateBooking()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления сотрудника -->
+    <div id="addStaffModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить сотрудника</h3>
+                <button class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Имя</label>
+                    <input type="text" id="staffName">
+                </div>
+                <div class="form-group">
+                    <label>Логин</label>
+                    <input type="text" id="staffUsername">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="staffPassword">
+                </div>
+                <div class="form-group">
+                    <label>Роль</label>
+                    <select id="staffRole">
+                        <option value="waiter">Официант</option>
+                        <option value="hostess">Хостес</option>
+                        <option value="admin">Администратор</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+                <button class="btn-primary" onclick="addStaff()">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно отчетов -->
+    <div id="reportModal" class="modal hidden">
+        <div class="modal-content report-modal">
+            <div class="modal-header">
+                <h3>Отчеты</h3>
+                <button class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="report-controls">
+                    <div class="report-period">
+                        <label>Период:</label>
+                        <select id="reportPeriod" onchange="updateReport()">
+                            <option value="day">День</option>
+                            <option value="week">Неделя</option>
+                            <option value="month">Месяц</option>
+                            <option value="year">Год</option>
+                        </select>
+                    </div>
+                    <div class="report-type">
+                        <label>Тип:</label>
+                        <select id="reportType" onchange="updateReport()">
+                            <option value="revenue">Доходы</option>
+                            <option value="tables">Загрузка столов</option>
+                            <option value="bookings">Бронирования</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="report-chart">
+                    <canvas id="reportChart" width="400" height="200"></canvas>
+                </div>
+                <div class="report-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Всего:</div>
+                        <div class="stat-value" id="reportTotal">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Среднее:</div>
+                        <div class="stat-value" id="reportAverage">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Максимум:</div>
+                        <div class="stat-value" id="reportMaximum">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель кухни -->
+    <div id="kitchenPanel" class="screen hidden">
+        <div class="kitchen-layout">
+            <header class="top-bar">
+                <div class="logo-section">
+                    <i class="fas fa-utensils"></i>
+                    <span class="restaurant-name">Ресторан "Премиум"</span>
+                </div>
+                <div class="user-section">
+                    <button class="refresh-btn" onclick="refreshCurrentPage()" title="Обновить текущую страницу">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <span class="user-name">Кухня</span>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="kitchen-content">
+                <div class="kitchen-header">
+                    <h1>Кухня - Управление заказами</h1>
+                    <div class="kitchen-stats">
+                        <div class="kitchen-stat">
+                            <span class="stat-label">Активных заказов:</span>
+                            <span class="stat-value" id="activeOrdersCount">0</span>
+                        </div>
+                        <div class="kitchen-stat">
+                            <span class="stat-label">Готовых блюд:</span>
+                            <span class="stat-value" id="readyOrdersCount">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kitchen-main">
+                    <!-- Повара -->
+                    <div class="chefs-section">
+                        <h2>Повара</h2>
+                        <div class="chefs-grid" id="chefsGrid">
+                            <!-- Повара будут добавлены через JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Заказы -->
+                    <div class="orders-section">
+                        <h2>Текущие заказы</h2>
+                        <div class="kitchen-orders" id="kitchenOrders">
+                            <!-- Заказы будут добавлены через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
